@@ -1,5 +1,7 @@
-# ── Videos (too large for GitHub) ─────────────────────────
+# ── Videos: exclude all EXCEPT the analyzed video ─────────
 *.mp4
+!zz.mp4
+
 *.avi
 *.mov
 *.mkv
@@ -10,7 +12,7 @@ __pycache__/
 *.pyo
 *.pyd
 
-# ── Sports2D intermediate / binary outputs ─────────────────
+# ── Sports2D binary outputs ────────────────────────────────
 results/**/*.c3d
 
 # ── OS & editor files ──────────────────────────────────────

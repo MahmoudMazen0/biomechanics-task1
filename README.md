@@ -1,44 +1,110 @@
-# Biomechanics Task 1 – 2D Kinematic Motion Analysis
+# Biomechanics Task 1 — 2D Kinematic Motion Analysis
 
-A Python pipeline that performs full **2D kinematic analysis** of human movement video using [Sports2D](https://github.com/davidpagnon/Sports2D), then computes and visualises all required kinematic quantities.
+<div align="center">
+
+![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
+![Sports2D](https://img.shields.io/badge/Sports2D-pose_estimation-orange)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+*Full 2D kinematic pipeline: pose estimation → quantitative computation → motion type classification*
+
+</div>
 
 ---
 
-## What it does
+## Overview
 
-| Step | Script | Output |
-|------|--------|--------|
-| 1. Pose estimation + angle extraction | `task1.py` | `results/zz_Sports2D/` (`.mot`, `.trc`) |
-| 2. Kinematic analysis & plotting | `analysis.py` | `results/kinematic_plots/` (11 plots + CSV) |
+This project analyses human locomotion from a single monocular video using the [Sports2D](https://github.com/davidpagnon/Sports2D) library for markerless pose estimation, then computes and visualises all kinematic quantities required for Biomechanics Task 1.
 
-### Generated Plots
+| Script | What it does | Output |
+|--------|-------------|--------|
+| `task1.py` | Pose estimation — extracts joint positions and angles from `zz.mp4` | `results/zz_Sports2D/` |
+| `analysis.py` | Computes all kinematics, classifies motion types, generates plots | `results/kinematic_plots/` |
 
-| File | Content |
-|------|---------|
-| `01_linear_displacement.png` | Δx, Δy, \|Δr\| vs time – 4 key markers |
-| `02_linear_velocity.png` | vx, vy, \|v\| vs time |
-| `03_linear_acceleration.png` | ax, ay, \|a\| vs time |
-| `04_angular_displacement.png` | Δθ vs time per joint |
-| `05_angular_velocity.png` | ω vs time per joint |
-| `06_angular_acceleration.png` | α vs time per joint |
-| `07_segment_trajectory.png` | Stick-figure motion trail |
-| `08_motion_type_identification.png` | Global motion classification |
-| `09_per_joint_motion_classification.png` | **Per-joint motion type table + XY paths** |
-| `summary_dashboard/00_summary_dashboard.png` | 4-panel overview |
-| `summary_dashboard/quantitative_kinematic_report.csv` | All numeric values |
+---
 
-### Mathematical equations used
+## Results
 
-| Quantity | Equation |
-|----------|----------|
-| Linear displacement | Δr = r(t) – r(t₀) |
-| Linear velocity | v = dr/dt |
-| Linear acceleration | a = dv/dt |
-| Angular displacement | Δθ = θ(t) – θ(t₀) |
-| Angular velocity | ω = dθ/dt |
-| Angular acceleration | α = dω/dt |
+### 📹 Analysed Video
 
-Numerical derivatives use `numpy.gradient` (central differences). Signals are pre-smoothed with a 5-sample rolling mean.
+`zz.mp4` — 41 frames · 30 FPS · 1.37 s · HALPE_26 skeleton model
+
+### 📊 Generated Plots (9 figures)
+
+| # | File | Content | Equation |
+|---|------|---------|----------|
+| 01 | `01_linear_displacement.png` | Δx, Δy, \|Δr\| vs time | **Δr = r(t) − r(t₀)** |
+| 02 | `02_linear_velocity.png` | vx, vy, \|v\| vs time | **v = dr/dt** |
+| 03 | `03_linear_acceleration.png` | ax, ay, \|a\| vs time | **a = dv/dt** |
+| 04 | `04_angular_displacement.png` | Δθ vs time (8 joints) | **Δθ = θ(t) − θ(t₀)** |
+| 05 | `05_angular_velocity.png` | ω vs time | **ω = dθ/dt** |
+| 06 | `06_angular_acceleration.png` | α vs time | **α = dω/dt** |
+| 07 | `07_segment_trajectory.png` | Full-body stick-figure motion trail | — |
+| 08 | `08_motion_type_identification.png` | Global motion classification | — |
+| 09 | `09_per_joint_motion_classification.png` | **Per-joint motion type table** | — |
+
+### 📁 Additional Outputs
+
+| File | Description |
+|------|-------------|
+| `results/summary_dashboard/00_summary_dashboard.png` | 4-panel overview dashboard |
+| `results/summary_dashboard/quantitative_kinematic_report.csv` | All computed values (displacement, velocity, acceleration) |
+| `results/summary_dashboard/kinematic_statistics.csv` | Min / Max / Mean per joint angle |
+
+---
+
+## Sample Outputs
+
+### Segment Trajectory — Stick Figure Motion Trail
+![Segment Trajectory](results/kinematic_plots/07_segment_trajectory.png)
+
+### Per-Joint Motion Type Classification
+![Per-Joint Classification](results/kinematic_plots/09_per_joint_motion_classification.png)
+
+### Summary Dashboard
+![Dashboard](results/summary_dashboard/00_summary_dashboard.png)
+
+---
+
+## Motion Type Classification (per joint)
+
+| Joint | Rectilinear | Curvilinear | Angular | Rotational | Circular | Combined |
+|-------|:-----------:|:-----------:|:-------:|:----------:|:--------:|:--------:|
+| Hip (center) | | | | | ✅ | |
+| Right Hip | | | ✅ | | ✅ | ✅ |
+| Left Hip | | ✅ | ✅ | | | ✅ |
+| Right Knee | | | ✅ | | ✅ | ✅ |
+| Left Knee | | ✅ | ✅ | | | ✅ |
+| Right Ankle | | | ✅ | | ✅ | ✅ |
+| Left Ankle | | ✅ | ✅ | | | ✅ |
+| Right Shoulder | | | ✅ | | ✅ | ✅ |
+| Left Shoulder | | ✅ | ✅ | | | ✅ |
+| Right Elbow | | | ✅ | | ✅ | ✅ |
+| Left Elbow | | | ✅ | | ✅ | ✅ |
+
+**Classification criteria:**
+
+| Type | Criterion |
+|------|-----------|
+| Rectilinear | Y-range/X-range < 15 % (near-horizontal path) |
+| Curvilinear | Both X and Y exhibit significant change |
+| Circular | Median path curvature κ > 3 m⁻¹ |
+| Angular | Joint angle range > 10° |
+| Rotational | Net angle change > 180° (continuous spin) |
+| Combined | Linear path **+** angular/rotational motion simultaneously |
+
+---
+
+## Calibration
+
+Sports2D converts pixel → metre using:
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| Person height | 1.65 m | Manual input (default) |
+| Camera distance | 10.00 m | Manual input (default) |
+| Filter | Butterworth 4th order, 6 Hz | Configured in `task1.py` |
+| Floor angle correction | 11.27° | Auto-detected from gait |
 
 ---
 
@@ -46,49 +112,38 @@ Numerical derivatives use `numpy.gradient` (central differences). Signals are pr
 
 ```
 Python 3.11
-Sports2D
+sports2d
 numpy
 pandas
 matplotlib
 ```
 
-Install:
 ```bash
 pip install sports2d numpy pandas matplotlib
 ```
 
 ---
 
-## How to run
+## How to Run
 
 ```bash
-# 1 – Pose estimation
-python task1.py          # produces results/zz_Sports2D/*.mot and *.trc
+# Step 1 — Pose estimation
+python task1.py
+# → writes results/zz_Sports2D/*.mot  (angles) and *.trc  (positions)
 
-# 2 – Kinematic analysis
-python analysis.py       # produces results/kinematic_plots/*.png + CSV
+# Step 2 — Kinematic analysis
+python analysis.py
+# → writes results/kinematic_plots/  (9 plots) and summary CSV files
 ```
 
-> The scripts auto-relaunch themselves under Python 3.11 if a different version is detected.
+> Both scripts auto-relaunch under Python 3.11 if a different version is active.
 
 ---
 
-## Calibration notes
+## Numerical Methods
 
-Sports2D converts pixel coordinates to metres using:
-- **Person height** (default 1.65 m) — set `first_person_height` in `task1.py`
-- **Camera distance** (default 10 m) — set `perspective_value` in `task1.py`
-- **Butterworth filter**: 4th order, 6 Hz cut-off
-
----
-
-## Sample outputs
-
-### Segment Trajectory
-![Segment Trajectory](results/kinematic_plots/07_segment_trajectory.png)
-
-### Per-Joint Motion Classification
-![Per-Joint Classification](results/kinematic_plots/09_per_joint_motion_classification.png)
-
-### Summary Dashboard
-![Summary Dashboard](results/summary_dashboard/00_summary_dashboard.png)
+| Quantity | Method |
+|----------|--------|
+| Derivative | `numpy.gradient` (central finite differences) |
+| Smoothing | 5-sample centred rolling mean |
+| Angle fix | Normalise → `numpy.unwrap` → median-shift |
