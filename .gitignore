@@ -1,0 +1,20 @@
+# ── Videos (too large for GitHub) ─────────────────────────
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# ── Python cache ───────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ── Sports2D intermediate / binary outputs ─────────────────
+results/**/*.c3d
+
+# ── OS & editor files ──────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
